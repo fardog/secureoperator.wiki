@@ -64,19 +64,54 @@ cache-size=500
 After=secure-operator.service
 Requires=secure-operator.service
 ```
-3. Start dnsmasq with `systemctl start dnsmasq.service`
-4. If it starts correctly, enable it at startup with `systemctl enable dnsmasq.service`
+3. Reload the unit file with `systemctl daemon-reload`
+4. Start dnsmasq with `systemctl start dnsmasq.service`
+5. If it starts correctly, enable it at startup with `systemctl enable dnsmasq.service`
 
 
 ### Testing dnsmasq's operation
 
-Make a DNS request directly at secureoperator to ensure it's working; with the `dig` command:
+Make a DNS request against dnsmasq to ensure it's working; with the `dig` command:
 
 ```
 dig @localhost google.com
 ```
 
 You should see a response which includes the `A` records for `google.com`.
+
+## Ensuring requests are going through secureoperator, and caching correctly:
+
+Above, we opted to run secureoperator's logs at the `warn` level; this is because you _probably_ don't want securoperator writing every DNS lookup you make to logs, which is what it does at the default `info` level. However, if you want to ensure things are working as appropriate, you'll need to see those logs:
+
+1. Alter the `ExecStart` line in `/etc/systemd/system/secure-operator.service` to log at the info level:  
+```
+ExecStart=/usr/local/bin/secure-operator -level info -listen 0.0.0.0:54 -dns-servers "8.8.8.8,8.8.4.4"
+```
+2. Reload unit files `systemctl daemon-reload`
+3. Restart secureoperator with `systemctl restart secure-operator.service`
+4. Follow the secure operator logs with `journalctl -f "_SYSTEMD_UNIT=secure-operator.service"`
+5. Now make some requests against DNS to see if behavior is as expected
+
+What are you looking for?
+
+* You should see secureoperator being hit for each fresh lookup of a domain
+* You should not see any subsequent hits against secureoperator for any domain whose cache has not expired yet
+
+You can tell how long a record should be cached for in the `ANSWER` section of `dig`'s output:
+
+```
+;; ANSWER SECTION:
+google.com.		299	IN	A	74.125.28.100
+google.com.		299	IN	A	74.125.28.139
+google.com.		299	IN	A	74.125.28.102
+google.com.		299	IN	A	74.125.28.113
+google.com.		299	IN	A	74.125.28.101
+google.com.		299	IN	A	74.125.28.138
+```
+
+In the above example, `299` is the cache timeout value, in seconds.
+
+**Note:** be sure to lower the log level of secureoperator back to `warn` when you are done testing.
 
 [dnsmasq]: http://www.thekelleys.org.uk/dnsmasq/doc.html
 [latest]: https://github.com/fardog/secureoperator/releases/latest
