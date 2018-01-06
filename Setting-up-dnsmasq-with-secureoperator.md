@@ -80,3 +80,4 @@ You should see a response which includes the `A` records for `google.com`.
 
 [dnsmasq]: http://www.thekelleys.org.uk/dnsmasq/doc.html
 [latest]: https://github.com/fardog/secureoperator/releases/latest
+[systemd]: https://freedesktop.org/wiki/Software/systemd/
