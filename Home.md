@@ -8,7 +8,7 @@ However, secureoperator does _not_ perform any caching on its own, and queries t
 
 # Topics
 
-* Setting up dnsmasq with secureoperator 
+* [Setting up dnsmasq with secureoperator](https://github.com/fardog/secureoperator/wiki/Setting-up-dnsmasq-with-secureoperator)
 
 [dnsoverhttps]: https://developers.google.com/speed/public-dns/docs/dns-over-https
 [dnsmasq]: http://www.thekelleys.org.uk/dnsmasq/doc.html
