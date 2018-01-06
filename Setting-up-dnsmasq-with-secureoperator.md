@@ -64,8 +64,8 @@ cache-size=500
 After=secure-operator.service
 Requires=secure-operator.service
 ```
-2. Start dnsmasq with `systemctl start dnsmasq.service`
-3. If it starts correctly, enable it at startup with `systemctl enable dnsmasq.service`
+3. Start dnsmasq with `systemctl start dnsmasq.service`
+4. If it starts correctly, enable it at startup with `systemctl enable dnsmasq.service`
 
 
 ### Testing dnsmasq's operation
